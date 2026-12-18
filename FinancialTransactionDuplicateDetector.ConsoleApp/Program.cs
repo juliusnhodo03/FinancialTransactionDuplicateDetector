@@ -1,64 +1,49 @@
-﻿
-using FinancialTransactionDuplicateDetector.ConsoleApp.Services;
+﻿using FinancialTransactionDuplicateDetector.ConsoleApp.Services;
+using System.Text.Json;
 
-var transactions = await FileReader.ReadTransactionsAsync();
-var duplicates = FindDuplicates(transactions);
-PrintDuplicateTransactions(duplicates);
+var cancellationTokenSource = new CancellationTokenSource();
 
-
-static IReadOnlyList<DuplicateTransactionGroup> FindDuplicates(IEnumerable<Transaction> transactions)
+Console.CancelKeyPress += (_, eventArgs) =>
 {
-    var duplicates = transactions
-        .GroupBy(grp => new { grp.AccountNumber, grp.Amount, grp.TransactionDate.Date })
-        .Where(grp => grp.Count() > 1)
-        .Select(grp => new DuplicateTransactionGroup(
-            grp.First(),
-            grp.Skip(1).ToList()
-        ))
-        .ToList();
+    eventArgs.Cancel = true;
+    cancellationTokenSource.Cancel();
+};
 
-    return duplicates;
+try
+{
+    var filePath = Path.Combine(
+        AppDomain.CurrentDomain.BaseDirectory,
+        "Files",
+        "transactions.json");
+
+    var fileReader = new FileReader(filePath);
+    var detector = new DuplicateTransactionDetector();
+    var printer = new TransactionPrinter();
+
+    var transactions = await fileReader.ReadTransactionsAsync(
+        cancellationTokenSource.Token);
+
+    var duplicates = detector.FindDuplicates(transactions);
+
+    printer.PrintDuplicateTransactions(duplicates);
 }
-
-
-static void PrintDuplicateTransactions(
-    IEnumerable<DuplicateTransactionGroup> duplicates)
+catch (OperationCanceledException)
 {
-    Console.WriteLine("\nDUPLICATE FINANCIAL TRANSACTIONS");
-    Console.WriteLine(new string('=', 85));
-
-    foreach (var group in duplicates)
-    {
-        Console.WriteLine("\nORIGINAL TRANSACTION");
-        Console.WriteLine(new string('-', 85));
-
-        Console.WriteLine(            
-            $"{"Transaction ID",-25}" +
-            $"{"Account Number",-20}" +
-            $"{"Amount",-20}" +
-            $"{"Transaction Date",-25}");
-
-        Console.WriteLine(new string('-', 85));
-
-        PrintTransaction(group.Original);
-
-        Console.WriteLine("\nDUPLICATE TRANSACTIONS");
-        Console.WriteLine(new string('-', 22));
-
-        foreach (var duplicate in group.Duplicates)
-        {
-            PrintTransaction(duplicate);
-        }
-    }
-
-    Console.WriteLine("\n" + new string('=', 85));
+    Console.WriteLine("\nOperation cancelled.");
 }
-
-static void PrintTransaction(Transaction transaction)
+catch (FileNotFoundException ex)
 {
-    Console.WriteLine(
-        $"{transaction.TransactionId,-25}" +
-        $"{transaction.AccountNumber,-20}" +
-        $"{transaction.Amount,-20:C}" +
-        $"{transaction.TransactionDate,-25:yyyy-MM-dd HH:mm:ss}");
+    Console.Error.WriteLine($"Transaction file not found: {ex.Message}");
+}
+catch (JsonException ex)
+{
+    Console.Error.WriteLine($"Invalid transaction JSON: {ex.Message}");
+}
+catch (IOException ex)
+{
+    Console.Error.WriteLine($"File access error: {ex.Message}");
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine($"Unexpected error: {ex.Message}");
 }
