@@ -1,0 +1,188 @@
+﻿Challenge 2: Financial Transaction Duplicate Detector
+Intermediate
+ LINQ · Dictionary · HashSet · Grouping · Performance
+
+Scenario
+You are developing a financial transaction monitoring system for a banking application.
+
+The system receives thousands of transactions from different accounts. Due to network retries, payment gateway issues, or processing errors, the same financial transaction may occasionally be recorded more than once.
+
+Your task is to develop a duplicate detection engine that identifies potentially duplicated transactions.
+1. Transaction model
+Use the following record:
+public record Transaction(
+    string TransactionId,
+    string AccountNumber,
+    decimal Amount,
+    DateTime TransactionDate);
+
+
+2. Duplicate detection rules
+Two or more transactions are considered duplicates when all the following conditions are met:
+1. They belong to the same account number.
+2. They have exactly the same transaction amount.
+3. They occurred on the same calendar date (ignore the time component).
+4. They have different transaction IDs.
+Important: Transaction IDs are unique identifiers. The earliest transaction in the input dataset is considered the original transaction. Subsequent matching transactions are considered duplicates.
+
+For this exercise, assume the input is ordered by transaction arrival time.
+3. Your requirements
+Implement a method with the following signature:
+public static IReadOnlyList<DuplicateTransactionGroup> FindDuplicates(
+    IEnumerable<Transaction> transactions);
+
+
+Your implementation must:
+- Identify all groups containing duplicate transactions.
+- Identify the original transaction in each group.
+- Identify every duplicate transaction associated with that original.
+- Ignore transactions that have no duplicates.
+- Compare transaction dates using only the calendar date.
+- Avoid nested loops.
+- Handle large datasets efficiently.
+- Return an empty collection when no duplicates exist.
+Use this output model:
+public record DuplicateTransactionGroup(
+    Transaction Original,
+    IReadOnlyList<Transaction> Duplicates);
+
+
+4. Test dataset
+Create a file named transactions.json containing the following data.
+
+[
+  {
+    "transactionId": "TXN-1001",
+    "accountNumber": "ACC-001",
+    "amount": 1500.00,
+    "transactionDate": "2026-12-01T08:15:00"
+  },
+  {
+    "transactionId": "TXN-1002",
+    "accountNumber": "ACC-002",
+    "amount": 2500.00,
+    "transactionDate": "2026-12-01T09:30:00"
+  },
+  {
+    "transactionId": "TXN-1003",
+    "accountNumber": "ACC-001",
+    "amount": 1500.00,
+    "transactionDate": "2026-12-01T11:45:00"
+  },
+  {
+    "transactionId": "TXN-1004",
+    "accountNumber": "ACC-003",
+    "amount": 750.00,
+    "transactionDate": "2026-12-02T10:00:00"
+  },
+  {
+    "transactionId": "TXN-1005",
+    "accountNumber": "ACC-001",
+    "amount": 1500.00,
+    "transactionDate": "2026-12-01T14:20:00"
+  },
+  {
+    "transactionId": "TXN-1006",
+    "accountNumber": "ACC-002",
+    "amount": 2500.00,
+    "transactionDate": "2026-12-01T16:00:00"
+  },
+  {
+    "transactionId": "TXN-1007",
+    "accountNumber": "ACC-001",
+    "amount": 1500.00,
+    "transactionDate": "2026-12-02T08:00:00"
+  },
+  {
+    "transactionId": "TXN-1008",
+    "accountNumber": "ACC-004",
+    "amount": 1200.00,
+    "transactionDate": "2026-12-03T09:00:00"
+  },
+  {
+    "transactionId": "TXN-1009",
+    "accountNumber": "ACC-002",
+    "amount": 2500.00,
+    "transactionDate": "2026-12-01T18:30:00"
+  },
+  {
+    "transactionId": "TXN-1010",
+    "accountNumber": "ACC-003",
+    "amount": 750.00,
+    "transactionDate": "2026-12-02T12:30:00"
+  },
+  {
+    "transactionId": "TXN-1011",
+    "accountNumber": "ACC-005",
+    "amount": 5000.00,
+    "transactionDate": "2026-12-04T10:00:00"
+  },
+  {
+    "transactionId": "TXN-1012",
+    "accountNumber": "ACC-005",
+    "amount": 5000.00,
+    "transactionDate": "2026-12-04T10:00:00"
+  },
+  {
+    "transactionId": "TXN-1013",
+    "accountNumber": "ACC-006",
+    "amount": 900.00,
+    "transactionDate": "2026-12-05T08:00:00"
+  },
+  {
+    "transactionId": "TXN-1014",
+    "accountNumber": "ACC-006",
+    "amount": 900.00,
+    "transactionDate": "2026-12-06T08:00:00"
+  },
+  {
+    "transactionId": "TXN-1015",
+    "accountNumber": "ACC-007",
+    "amount": 3000.00,
+    "transactionDate": "2026-12-07T09:00:00"
+  },
+  {
+    "transactionId": "TXN-1016",
+    "accountNumber": "ACC-007",
+    "amount": 3000.00,
+    "transactionDate": "2026-12-07T09:00:00"
+  }
+]
+
+
+
+5. Expected results
+Your implementation should identify four duplicate groups.
+Original transaction	Duplicate transactions
+TXN-1001	TXN-1003, TXN-1005
+TXN-1002	TXN-1006, TXN-1009
+TXN-1011	TXN-1012
+TXN-1015	TXN-1016
+Notice:
+- TXN-1007 is not a duplicate because its date differs.
+- TXN-1013 and TXN-1014 are not duplicates because their dates differ.
+- TXN-1004 and TXN-1010 are not duplicates because their amounts differ.
+6. Performance expectations
+Assume the dataset could contain one million transactions.
+
+Your solution should aim for:
+Metric	Expectation
+Time complexity	O(n) average
+Space complexity	O(n)
+Nested loops	Not permitted
+Data structures	Your choice
+LINQ	Permitted
+External libraries	Not permitted
+7. Additional interview questions
+After implementing the solution, be prepared to explain:
+1. Why would you choose GroupBy over a Dictionary?
+2. How would you implement a composite key for duplicate detection?
+3. What is the time complexity of your implementation?
+4. What happens if two transactions have the same transaction ID?
+5. How would you handle case-insensitive account numbers?
+6. How would you process ten million transactions without loading everything into memory?
+7. Would HashSet improve your implementation? Where?
+8. How would you modify the solution to detect transactions within a five-minute window rather than on the same calendar date?
+Senior-level extension: Modify the detector to support configurable duplicate detection rules, so the matching criteria can change without rewriting the core detection algorithm.
+
+My recommendation: Complete the base challenge using LINQ first, then implement it again using Dictionary and a composite key. Be ready to compare both approaches, particularly their memory usage, readability and performance.
