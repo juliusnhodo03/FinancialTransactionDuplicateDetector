@@ -1,11 +1,13 @@
-﻿Challenge 2: Financial Transaction Duplicate Detector
+﻿Challenge: Financial Transaction Duplicate Detector
+
 Intermediate
  LINQ · Dictionary · HashSet · Grouping · Performance
 
 Scenario
 You are developing a financial transaction monitoring system for a banking application.
 
-The system receives thousands of transactions from different accounts. Due to network retries, payment gateway issues, or processing errors, the same financial transaction may occasionally be recorded more than once.
+The system receives thousands of transactions from different accounts. Due to network retries, payment gateway issues, or processing errors, 
+the same financial transaction may occasionally be recorded more than once.
 
 Your task is to develop a duplicate detection engine that identifies potentially duplicated transactions.
 1. Transaction model
@@ -23,7 +25,8 @@ Two or more transactions are considered duplicates when all the following condit
 2. They have exactly the same transaction amount.
 3. They occurred on the same calendar date (ignore the time component).
 4. They have different transaction IDs.
-Important: Transaction IDs are unique identifiers. The earliest transaction in the input dataset is considered the original transaction. Subsequent matching transactions are considered duplicates.
+Important: Transaction IDs are unique identifiers. The earliest transaction in the input dataset is considered the original transaction. 
+Subsequent matching transactions are considered duplicates.
 
 For this exercise, assume the input is ordered by transaction arrival time.
 3. Your requirements

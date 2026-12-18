@@ -16,13 +16,21 @@ public sealed class FileReader
 
     public static async Task<IEnumerable<Transaction>> ReadTransactionsAsync(CancellationToken cancellationToken = default)
     {
-        await using var stream = File.OpenRead(_filePath);
-        
-        var transactions = await JsonSerializer.DeserializeAsync<IEnumerable<Transaction>>(
-            stream, 
-            _jsonSerializerOptions,
-            cancellationToken);
+        try
+        {
+            await using var stream = File.OpenRead(_filePath);
 
-        return transactions ?? Array.Empty<Transaction>()!;
+            var transactions = await JsonSerializer.DeserializeAsync<IEnumerable<Transaction>>(
+                stream,
+                _jsonSerializerOptions,
+                cancellationToken);
+
+            return transactions ?? Array.Empty<Transaction>()!;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An unexpected error occurred: {ex.Message}");
+            return Array.Empty<Transaction>()!;
+        }
     }
 }
