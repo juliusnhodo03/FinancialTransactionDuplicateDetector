@@ -18,8 +18,8 @@ public sealed class DuplicateTransactionDetector
             .Select(group => group.ToList())
             .Where(group => group.Count > 1)
             .Select(group => new DuplicateTransactionGroup(
-                group[0],
-                group.Skip(1).ToList()))
+                Original: group[0],
+                Duplicates: group.Skip(1).ToList()))
             .ToList();
     }
 }
