@@ -11,6 +11,7 @@ public sealed class TransactionPrinter
 
         var groups = duplicateGroups.ToList();
 
+        Console.ForegroundColor = ConsoleColor.DarkGreen;
         Console.WriteLine("\nDUPLICATE FINANCIAL TRANSACTIONS");
         Console.WriteLine(new string('=', TableWidth));
 
@@ -40,6 +41,7 @@ public sealed class TransactionPrinter
         Console.WriteLine($"Total duplicate groups found: {groups.Count}");
         Console.WriteLine(
             $"Total duplicate transactions found: {groups.Sum(group => group.Duplicates.Count)}");
+        Console.ResetColor();
     }
 
     private static void PrintHeader()

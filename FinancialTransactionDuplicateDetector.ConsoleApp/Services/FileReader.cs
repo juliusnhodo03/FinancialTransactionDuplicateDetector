@@ -15,6 +15,9 @@ public sealed class FileReader
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
+        if(!File.Exists(filePath))        
+            throw new FileNotFoundException($"The file '{filePath}' does not exist.", filePath);        
+
         _filePath = filePath;
     }
 
@@ -23,7 +26,7 @@ public sealed class FileReader
     {
         await using var stream = File.OpenRead(_filePath);
 
-        var transactions = await JsonSerializer.DeserializeAsync<List<Transaction>>(
+        var transactions = await JsonSerializer.DeserializeAsync<IReadOnlyList<Transaction>>(
             stream,
             JsonSerializerOptions,
             cancellationToken);
